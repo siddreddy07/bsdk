@@ -33,10 +33,20 @@ export function createSearchKnowledgeTool (
             pinecone: knowledge.pinecone,
             cohere: knowledge.cohere,
     
-            topK: 5,
+            topK: 4,
           });
-    
-          return matches
+
+          // Return only what the model needs. Raw matches carry ids and full
+          // metadata, which are re-sent on every later turn and burn tokens.
+          return matches.map((m) => {
+            const meta = (m.metadata ?? {}) as Record<string, unknown>;
+            const text = String(meta.pageContent ?? meta.text ?? "");
+            return {
+              content: text.length > 700 ? text.slice(0, 700) + "…" : text,
+              ...(meta.url ? { url: meta.url } : {}),
+              score: Number((m.score ?? 0).toFixed(2)),
+            };
+          });
       } catch {
                 return {
       success: false,
