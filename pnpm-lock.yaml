@@ -130,8 +130,8 @@ importers:
         specifier: ^1.7.0
         version: 1.8.0(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@bsdk/ui':
-        specifier: ^0.0.8
-        version: 0.0.8(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(tailwindcss@4.3.3)(zod@4.5.4)
+        specifier: ^0.0.9
+        version: 0.0.9(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(tailwindcss@4.3.3)(zod@4.5.4)
       '@fontsource-variable/geist':
         specifier: ^5.3.0
         version: 5.3.0
@@ -590,8 +590,8 @@ packages:
   '@bsdk/server@0.0.10':
     resolution: {integrity: sha512-hbWhbbxQC6obgBqmHMn6BfoSuCnX+6suFbKda3+5QexepgZldR/khDwmTp2JN2Q18fb8UECmtob+g1njezY3fQ==}
 
-  '@bsdk/ui@0.0.8':
-    resolution: {integrity: sha512-9W6jw36cvFHLbddCkKdhyFgfqbIwgTVIjg/dA1KHO2gTQZmRPxdyPQKgatm1cdgJNCNtYlcXtfaSmDHwMTnj2Q==}
+  '@bsdk/ui@0.0.9':
+    resolution: {integrity: sha512-ekMBJD6rBEjEafOJNxrIAyoK+3RdVRZzrUIKg2Kp7x0hvHhkgpzGI6ze0vsuFYj4b5bAVXwIHHQJJYRtCi3M7Q==}
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -5205,7 +5205,7 @@ snapshots:
       - '@smithy/protocol-http'
       - '@smithy/signature-v4'
 
-  '@bsdk/ui@0.0.8(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(tailwindcss@4.3.3)(zod@4.5.4)':
+  '@bsdk/ui@0.0.9(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(tailwindcss@4.3.3)(zod@4.5.4)':
     dependencies:
       '@ai-sdk/react': 4.0.96(react@19.2.8)(zod@4.5.4)
       '@base-ui/react': 1.8.0(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
