@@ -48,12 +48,14 @@ const ChatContent = ({
   theme,
   status,
   error,
+  onRetry,
 }: {
   messages: Array<{ id: string; role: "user" | "assistant" | "system"; parts: Array<{ type: string; [key: string]: unknown }> }>;
   welcomeText: string;
   theme?: BSDKChatTheme;
   status: string
   error?:Error
+  onRetry: () => void
 
 }) => {
   if (messages.length === 0) {
@@ -63,6 +65,19 @@ const ChatContent = ({
   
 const isGenerating =
   status === "submitted" || status === "streaming"
+
+  const hasText = (m: (typeof messages)[number]) =>
+    m.parts.some((p) => p.type === "text" && String(p.text ?? "").trim() !== "");
+
+  const last = messages[messages.length - 1];
+  const lastIsEmptyAssistant = last?.role === "assistant" && !hasText(last);
+
+  // Show the thinking indicator until real text starts streaming.
+  const showThinking =
+    status === "submitted" || (status === "streaming" && lastIsEmptyAssistant);
+
+  // The request failed, or the stream ended without ever producing text.
+  const showFailure = !isGenerating && (!!error || lastIsEmptyAssistant);
 
   const bubbleClass = (role: "user" | "assistant") =>
     theme?.bubble?.(role) ??
@@ -75,7 +90,9 @@ const isGenerating =
       <MessageScroller>
         <MessageScrollerViewport>
           <MessageScrollerContent>
-            {messages.map((message) => (
+            {messages
+              .filter((message) => message.role === "user" || hasText(message))
+              .map((message) => (
               
               <MessageScrollerItem
                 key={message.id}
@@ -113,7 +130,7 @@ const isGenerating =
 
             ))}
 
-              {status === "submitted" && (
+              {showThinking && (
   <div className="px-3 py-2">
     <span
       className="
@@ -135,9 +152,16 @@ const isGenerating =
   </div>
 )}
 
-              {error && (
-  <div className="px-3 py-2 text-sm text-destructive">
-    Something went wrong. Please try again.
+              {showFailure && (
+  <div className="flex items-center gap-2 px-3 py-2 text-sm text-destructive">
+    <span>Something went wrong.</span>
+    <button
+      type="button"
+      onClick={onRetry}
+      className="underline underline-offset-2 hover:opacity-80"
+    >
+      Retry
+    </button>
   </div>
 )}
 
@@ -233,7 +257,7 @@ const BSDKChat = ({
 }: BSDKChatProps) => {
   const [input, setInput] = useState("");
 
-  const { messages, sendMessage,status, error } = useChat({
+  const { messages, sendMessage, status, error, regenerate, clearError } = useChat({
      id: chatId,
     messages: initialMessages,
     transport: new DefaultChatTransport({
@@ -324,7 +348,7 @@ const BSDKChat = ({
         >
           <ChatHeader title={title} />
           <div className="min-h-0 flex-1">
-            <ChatContent messages={messages} welcomeText={welcomeText} theme={theme} status={status} error={error} />
+            <ChatContent messages={messages} welcomeText={welcomeText} theme={theme} status={status} error={error} onRetry={() => { clearError(); regenerate(); }} />
           </div>
           <ChatInput
             value={input}
