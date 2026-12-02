@@ -81,9 +81,9 @@ const tools = createBSDKTools(knowledge,namespace);
     messages: await convertToModelMessages(trimHistory(messages)),
     tools,
     maxOutputTokens: 1500,
-    // Step 0 may call the search tool once; step 1 must answer in text.
-    stopWhen: stepCountIs(2),
-    prepareStep: ({ stepNumber }) =>
-      stepNumber > 0 ? { toolChoice: "none" } : undefined,
+    // The search tool itself allows one call per request (see
+    // search-knowledge.tool.ts); the extra step lets the model answer after a
+    // blocked retry.
+    stopWhen: stepCountIs(3),
   });
 }

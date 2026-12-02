@@ -10,6 +10,12 @@ export function createSearchKnowledgeTool (
   knowledge: KnowledgeConfig,
   namespace:string
 ) : Tool{
+  // One tool instance is created per request, so this caps searches per request.
+  // Enforced here rather than via toolChoice:"none", which Groq rejects with a
+  // 400 when the model still tries to call a tool.
+  const MAX_SEARCHES = 1;
+  let searches = 0;
+
   return tool({
     description: 
     "Search the website knowledge base for information relevant to the user's question. Use this for website-specific products, services, documentation, policies, FAQs, APIs, SDKs, and other indexed website content.",
@@ -24,6 +30,15 @@ export function createSearchKnowledgeTool (
     }),
 
     execute: async({query})=>{
+
+      if (searches >= MAX_SEARCHES) {
+        return {
+          success: false,
+          error:
+            "Search limit reached. Answer using the results you already have, or say you don't have that information.",
+        };
+      }
+      searches++;
 
       try {
         
