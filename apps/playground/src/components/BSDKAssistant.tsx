@@ -1,31 +1,30 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Heart } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import type { UIMessage } from "ai";
 import { BSDKChat } from "@bsdk/ui";
 import { bsdkConfig } from "@/config/bsdk.config";
 import AuthPopover from "./auth-popover";
-import { getTrySession, getTryMessages, saveTryMessages, getTryChatCount, getMarkdown, getUploadStatus } from "@/lib/try-session";
+import { getTryMessages, saveTryMessages, useTrySession } from "@/lib/try-session";
 
 export default function BSDKAssistant() {
   const { pathname } = useLocation();
 
   const isTryRoute = pathname === "/try";
-  const chatCount = getTryChatCount();
+
+  // Reactive: updates as soon as the try page saves the upload, no refresh needed.
+  const session = useTrySession();
+  const chatCount = session.chatCount;
+  const markdownReady = (session.markdown?.trim().length ?? 0) >= 500;
+  const uploaded = Boolean(session.uploaded);
 
   const [UiMessages] = useState(() => getTryMessages());
-
-  const [markdown] = useState(()=> getMarkdown())
-
-  useEffect(() => {
-    if (isTryRoute) getTrySession();
-  }, [isTryRoute]);
 
   const handleMessagesChange = useCallback((messages: UIMessage[]) => {
     saveTryMessages(messages);
   }, []);
 
-  const { demoId } = getTrySession();
+  const { demoId } = session;
 
 
   const tryConfig = {
@@ -40,13 +39,6 @@ export default function BSDKAssistant() {
     return <BSDKChat config={chatConfig} position="bottom-right" />;
   }
 
-    const uploaded = getUploadStatus()
-
-
-    console.log('uploaded :',uploaded)
-
-
-
   return (
     <div>
         <BSDKChat
@@ -55,7 +47,7 @@ export default function BSDKAssistant() {
           position="bottom-right"
           initialMessages={UiMessages}
           onMessagesChange={handleMessagesChange}
-          canSend={chatCount <= 3 && markdown && uploaded}
+          canSend={chatCount <= 3 && markdownReady && uploaded}
         />
 
 

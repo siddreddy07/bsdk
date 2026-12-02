@@ -1,3 +1,4 @@
+import { useMemo, useSyncExternalStore } from "react";
 import type { UIMessage } from "ai";
 
 export type TrySession = {
@@ -20,9 +21,32 @@ const createSession = (): TrySession => ({
   messages: [],
 });
 
-const saveSession = (session: TrySession): TrySession => {
+const listeners = new Set<() => void>();
+
+// Write without notifying (safe to call while rendering, e.g. first-visit session).
+const writeSession = (session: TrySession): TrySession => {
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   return session;
+};
+
+// Write and tell subscribed components, so the UI updates without a refresh.
+const saveSession = (session: TrySession): TrySession => {
+  writeSession(session);
+  listeners.forEach((listener) => listener());
+  return session;
+};
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  // Also react to changes made in another tab.
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === SESSION_KEY) listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
 };
 
 export const getTrySession = (): TrySession => {
@@ -52,7 +76,7 @@ export const getTrySession = (): TrySession => {
     }
   }
 
-  return saveSession(createSession());
+  return writeSession(createSession());
 };
 
 export const getUploadStatus = ()=>{
@@ -82,12 +106,12 @@ export const getMarkdown = ()=>{
 
 export const saveTryMessages = (messages: UIMessage[]): void => {
   const session = getTrySession();
+  const chatCount = messages.filter((m) => m.role === "user").length;
+  const next = { ...session, messages, chatCount };
 
-  saveSession({
-    ...session,
-    messages,
-    chatCount: messages.filter((m) => m.role === "user").length,
-  });
+  // This runs on every streamed chunk; only notify when the visible count changes.
+  if (chatCount !== session.chatCount) saveSession(next);
+  else writeSession(next);
 };
 
 export const saveTryResult = (markdown: string, sourceUrl: string): void => {
@@ -109,3 +133,17 @@ export const markAsUploaded = (): void => {
     uploaded: true,
   });
 };
+
+
+// Reactive view of the try-out session: re-renders when it is saved.
+// The snapshot is the raw string, so React sees a stable primitive.
+export function useTrySession(): TrySession {
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => localStorage.getItem(SESSION_KEY),
+    () => null
+  );
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => getTrySession(), [raw]);
+}
