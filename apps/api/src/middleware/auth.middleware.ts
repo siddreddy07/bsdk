@@ -29,6 +29,12 @@ function readPayload(req: Request): { userId: string; email: string; role: UserR
   }
 }
 
+// Non-blocking: returns the signed-in user or null (for routes that are only
+// partly protected, e.g. chat).
+export function getRequestUser(req: Request) {
+  return readPayload(req);
+}
+
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
   const user = readPayload(req);
   if (!user) {
