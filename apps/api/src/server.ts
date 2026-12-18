@@ -28,6 +28,14 @@ app.use(express.json());
 
 app.set("trust proxy", 1);
 
+// Registered before the limiter so health checks are never rate limited.
+app.get("/",(_req, res) => {
+    res.json({
+        name:"bsdk API",
+        status:"running",
+    })
+})
+
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,               
@@ -51,15 +59,6 @@ app.use("/api/files", fileRouter);
 app.use("/api/bots", botRoutes);
 app.use("/api/knowledge", knowledgeRoutes);
 app.use("/api/try", tryRoutes);
-
-
-app.get("/",(_req, res) => {
-    res.json({
-        name:"bsdk API",
-        status:"running",
-    })
-})
-
 
 const PORT = process.env.PORT || 8080;
 app.listen(PORT, () => {
