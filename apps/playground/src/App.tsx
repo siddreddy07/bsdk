@@ -3,6 +3,7 @@ import { Routes, Route, useSearchParams, useNavigate, useLocation } from "react-
 import Navbar from "./components/navbar"
 import Footer from "./components/footer"
 import ScrollToTop from "./components/scroll-to-top"
+import PageMeta from "./components/page-meta"
 import Home from "./pages/home"
 import About from "./pages/about"
 import Help from "./pages/help"
@@ -84,6 +85,7 @@ const App = () => {
   return (
     <div className="h-screen bg-background">
       <ScrollToTop />
+      <PageMeta />
       <Navbar />
       <main>
         <Routes>
